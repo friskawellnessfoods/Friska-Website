@@ -1224,6 +1224,7 @@ function markBookedRetry(phone, attempt){
 /* ===================== CHECKOUT =====================
    Book -> server makes the bill (price + bill no worked out there) -> bill image
    downloads -> Razorpay -> back here -> payment confirmed -> WhatsApp. */
+const CLIENT_CENTER_URL="../client/";   // Friska Client Center — new clients log in with their phone
 const BILLS_API_URL="https://script.google.com/macros/s/AKfycbwI8_v36JJrkAXVhfGIAirSC3IUHbe6l-3WLeeTETg1SGRUcn4M_dPjN9azSCbgTBD1/exec";
 const BIZ={name:"Friska Wellness",tagline:"Healthy Meals",address:"Moti Nagar, Hyderabad, Telangana 500018",gst:"38AAKFF6850B1ZI",fssai:"23624030000435",upi:"friskawellnessllp@idfcbank",acHolder:"FRISKA WELLNESS LLP",acNumber:"50200087206209",ifsc:"HDFC0005486",branch:"LIBERTY CROSS ROADS",acType:"CURRENT",logo:"logo.png"};
 const MON3=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -1251,6 +1252,10 @@ function checkoutPayload(trial){
     phone:g("clientPhone").value.replace(/\D/g,''),
     flat:g("flatNo").value.trim(),
     location:g("location").value,
+    mapsLink:mapsLink,
+    flat2:hasLoc2?g("flatNo2").value.trim():"",
+    location2:hasLoc2?g("location2").value:"",
+    mapsLink2:hasLoc2?mapsLink2:"",
     plan:selectedPlan,
     duration:durEl?durEl.value:"",
     trial:!!trial,
@@ -1410,8 +1415,9 @@ function onPaid(res){
   if(!p.marked){ markBookedRetry(p.phone||b.phone,0); p.marked=true; savePending(p); }
   let wa="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(paidMessage(b,p,res.paymentId));
   overlay({ title:"Payment received ✓",
-    text:"<b>"+rupees(b.grand)+"</b> paid for Bill #"+esc(b.billNo)+".<br>Opening WhatsApp to send us your details…",
-    buttons:[ { label:"Send details on WhatsApp", onClick:()=>{ location.href=wa; } },
+    text:"<b>"+rupees(b.grand)+"</b> paid for Bill #"+esc(b.billNo)+".<br>You're all set — choose your meals in the <b>Friska Client Center</b>. Log in with <b>"+esc(p.phone||b.phone)+"</b>.",
+    buttons:[ { label:"Go to Client Center", onClick:()=>{ location.href=CLIENT_CENTER_URL; } },
+              { label:"Send details on WhatsApp", ghost:true, onClick:()=>{ location.href=wa; } },
               { label:"Download paid bill", ghost:true, onClick:()=>downloadBill(b,true) },
               { label:"Done", ghost:true, onClick:()=>{ clearPending(); overlay(null); } } ] });
   if(!p.waSent){ p.waSent=true; savePending(p); setTimeout(()=>{ location.href=wa; },1600); }
