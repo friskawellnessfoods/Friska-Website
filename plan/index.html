@@ -300,7 +300,7 @@ input[type="date"]{ cursor:pointer; color:var(--ink); min-height:52px; }
 
 /* ---- checkout overlay ---- */
 .ckOverlay{ position:fixed; inset:0; z-index:2000; background:rgba(10,20,60,0.55); backdrop-filter:blur(3px); display:none; align-items:center; justify-content:center; padding:20px; }
-.ckCard{ background:white; border-radius:22px; padding:26px 22px 22px; width:100%; max-width:380px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.30); }
+.ckCard{ max-height:92vh; overflow-y:auto; background:white; border-radius:22px; padding:26px 22px 22px; width:100%; max-width:380px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.30); }
 .ckTitle{ font-family:"Poppins",system-ui,sans-serif; font-size:20px; font-weight:700; color:var(--navy); margin-bottom:8px; }
 .ckText{ font-size:14px; color:var(--muted); line-height:1.55; }
 .ckText b{ color:var(--navy); }
@@ -423,6 +423,22 @@ box-shadow:0 4px 14px rgba(20,33,62,0.06);
 <div class="card">
 
 <div class="step active" data-step>
+<div class="stepEyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>Let's start</div>
+<div class="stepTitle">Hi! Who are we cooking for?</div>
+<div class="stepSub">Been here before? Enter the same number and we'll fill in your last choices.</div>
+
+<label class="fieldLabel">Phone number</label>
+<div class="spinWrap">
+<input type="tel" id="clientPhone" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric">
+<div id="phoneSpinner" class="fieldSpinner"></div>
+</div>
+<label class="fieldLabel">Your name</label>
+<input type="text" id="clientName" placeholder="Enter your name">
+
+<div class="navRow"><button class="btn btnPrimary" onclick="next(0)">Continue</button></div>
+</div>
+
+<div class="step" data-step>
 <div class="stepEyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>Your goal</div>
 <div class="stepTitle">What's your goal?</div>
 <div class="stepSub">We'll use this to recommend the right plan for you.</div>
@@ -431,7 +447,7 @@ box-shadow:0 4px 14px rgba(20,33,62,0.06);
 <div class="goalCard" onclick="selectGoal(this,'musclegain')"><div class="goalIcon">&#128170;</div><div class="goalText"><b>Muscle Gain</b><span>Higher protein, performance focused</span></div></div>
 <div class="goalCard" onclick="selectGoal(this,'wellness')"><div class="goalIcon">&#127807;</div><div class="goalText"><b>Overall Wellness</b><span>Balanced everyday nutrition</span></div></div>
 
-<div class="navRow"><button class="btn btnPrimary" onclick="next(0)">Continue</button></div>
+<div class="navRow"><button class="btn btnGhost" onclick="back(1)">&#8592;</button><button class="btn btnPrimary" onclick="next(1)">Continue</button></div>
 </div>
 
 <div class="step" data-step>
@@ -446,7 +462,7 @@ box-shadow:0 4px 14px rgba(20,33,62,0.06);
 <label class="fieldLabel">Weight (kg)</label>
 <input type="number" id="weight" placeholder="e.g. 68">
 
-<div class="navRow"><button class="btn btnGhost" onclick="back(1)">&#8592;</button><button class="btn btnPrimary" onclick="next(1)">Continue</button></div>
+<div class="navRow"><button class="btn btnGhost" onclick="back(2)">&#8592;</button><button class="btn btnPrimary" onclick="next(2)">Continue</button></div>
 <button class="skipLink" onclick="skipBody()">Skip</button>
 </div>
 
@@ -455,7 +471,7 @@ box-shadow:0 4px 14px rgba(20,33,62,0.06);
 <div class="stepTitle">Choose your plan</div>
 <div class="stepSub">Macros and suitability are explained on each plan banner.</div>
 <div id="planList"></div>
-<div class="navRow"><button class="btn btnGhost" onclick="back(2)">&#8592;</button><button class="btn btnPrimary" onclick="next(2)">Continue</button></div>
+<div class="navRow"><button class="btn btnGhost" onclick="back(3)">&#8592;</button><button class="btn btnPrimary" onclick="next(3)">Continue</button></div>
 </div>
 
 <div class="step" data-step>
@@ -471,7 +487,7 @@ box-shadow:0 4px 14px rgba(20,33,62,0.06);
 <label class="tile" style="--ta:#14B8A6;--tint:#E5F6F4;"><input type="checkbox" id="juice2"><div class="tileIcon">&#129380;</div><div class="tileLabel">2 Juices</div><div class="tileCheck">&#10003;</div></label>
 </div>
 <div class="infoNote">&#129424; <b>Seafood meals</b> are available as an add-on (<span id="seafoodNotePrice">+&#8377;90</span> each) &mdash; you'll pick how many after choosing your duration. Juices &amp; snacks can be added now, or anytime later during your subscription.</div>
-<div class="navRow"><button class="btn btnGhost" onclick="back(3)">&#8592;</button><button class="btn btnPrimary" onclick="next(3)">Continue</button></div>
+<div class="navRow"><button class="btn btnGhost" onclick="back(4)">&#8592;</button><button class="btn btnPrimary" onclick="next(4)">Continue</button></div>
 </div>
 
 <div class="step" data-step>
@@ -484,7 +500,7 @@ box-shadow:0 4px 14px rgba(20,33,62,0.06);
 <label class="tile" style="--ta:#0a1a6e;--tint:#eef1fb;"><input type="radio" name="duration" value="q"><div class="tileIcon">&#127775;</div><div class="tileLabel">3 Months</div><div class="tileCheck">&#10003;</div></label>
 </div>
 <div class="infoNote">&#9889; <b>Not sure yet?</b> A <b>2-day trial</b> is available at checkout &mdash; you'll see the trial price right after your quote.</div>
-<div class="navRow"><button class="btn btnGhost" onclick="back(4)">&#8592;</button><button class="btn btnPrimary" onclick="next(4)">Continue</button></div>
+<div class="navRow"><button class="btn btnGhost" onclick="back(5)">&#8592;</button><button class="btn btnPrimary" onclick="next(5)">Continue</button></div>
 </div>
 
 <div class="step" data-step>
@@ -502,21 +518,13 @@ box-shadow:0 4px 14px rgba(20,33,62,0.06);
 <div class="stepper"><button type="button" onclick="seafoodStep(-1)">&minus;</button><span id="seafoodQty">0</span><button type="button" onclick="seafoodStep(1)">+</button></div></div>
 <div class="addonNote">Optional &mdash; leave at 0 if not needed. You can also add seafood, juices or snacks anytime later during your subscription.</div>
 </div>
-<div class="navRow"><button class="btn btnGhost" onclick="back(5)">&#8592;</button><button class="btn btnPrimary" onclick="next(5)">Continue</button></div>
+<div class="navRow"><button class="btn btnGhost" onclick="back(6)">&#8592;</button><button class="btn btnPrimary" onclick="next(6)">Continue</button></div>
 </div>
 
 <div class="step" data-step>
 <div class="stepEyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>Almost there</div>
-<div class="stepTitle">Your details</div>
-<div class="stepSub">Just need a few details to show your price and confirm delivery.</div>
-
-<label class="fieldLabel">Phone number</label>
-<div class="spinWrap">
-<input type="tel" id="clientPhone" placeholder="10-digit mobile number" maxlength="10">
-<div id="phoneSpinner" class="fieldSpinner"></div>
-</div>
-<label class="fieldLabel">Your name</label>
-<input type="text" id="clientName" placeholder="Enter your name">
+<div class="stepTitle">Delivery details</div>
+<div class="stepSub">Where and from when should we deliver?</div>
 
 <div id="locName1Wrap" style="display:none;">
 <label class="fieldLabel">1st location name</label>
@@ -575,7 +583,7 @@ box-shadow:0 4px 14px rgba(20,33,62,0.06);
 <input type="date" id="startDate" onclick="try{this.showPicker()}catch(e){}">
 <div class="addonNote">We deliver Mon&ndash;Sat. The earliest start is tomorrow.</div>
 
-<div class="navRow"><button class="btn btnGhost" onclick="back(6)">&#8592;</button><button class="btn btnPrimary" onclick="next(6)">See your price</button></div>
+<div class="navRow"><button class="btn btnGhost" onclick="back(7)">&#8592;</button><button class="btn btnPrimary" onclick="next(7)">See your price</button></div>
 </div>
 
 <div class="step" data-step>
@@ -584,7 +592,7 @@ box-shadow:0 4px 14px rgba(20,33,62,0.06);
 <div class="stepSub">Here's your personalised plan and estimated pricing.</div>
 <div id="quoteSummary"></div>
 <div id="quoteResult"></div>
-<div class="navRow"><button class="btn btnGhost" onclick="back(7)">&#8592;</button></div>
+<div class="navRow"><button class="btn btnGhost" onclick="back(8)">&#8592;</button></div>
 </div>
 
 </div>
@@ -682,13 +690,14 @@ function seafoodStep(d){
 }
 
 const RAIL = [
+  { label:"You",          svg:'<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>' },
   { label:"Goal",         svg:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>' },
   { label:"About you",    svg:'<path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l4-3"/>' },
   { label:"Plan",         svg:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 11h6M9 15h4"/>' },
   { label:"Meals",        svg:'<path d="M6 3v6a2 2 0 0 0 4 0V3"/><path d="M8 9v12"/><path d="M16 3c2 2 2 7 0 9v9"/>' },
   { label:"Duration",     svg:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/>' },
   { label:"Slot",         svg:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>' },
-  { label:"Your details", svg:'<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>' }
+  { label:"Delivery",     svg:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>' }
 ];
 (function buildRail(){
   let html="";
@@ -731,7 +740,7 @@ function renderRail(idx){
 window.addEventListener("resize", function(){ renderRail(current); });
 
 const steps = document.querySelectorAll('[data-step]');
-const TOTAL_INPUT_STEPS = 7;
+const TOTAL_INPUT_STEPS = 8;
 let current = 0;
 
 function showStep(idx){
@@ -743,16 +752,22 @@ function showStep(idx){
 function back(fromIdx){ showStep(fromIdx-1); }
 function next(fromIdx){ if(!validateStep(fromIdx)) return; showStep(fromIdx+1); onEnter(fromIdx+1); }
 function autoNext(stepIdx){ setTimeout(function(){ if(current===stepIdx) next(stepIdx); }, 280); }
-function onEnter(idx){ if(idx===2) renderPlans(); if(idx===3) updateSeafoodPrice(); if(idx===5){ refreshMorningSlot(); updateSeafoodPrice(); computeSeafoodMax(); } if(idx===6) refreshSplitUI(); if(idx===7) generateQuote(); }
+function onEnter(idx){ if(idx===3) renderPlans(); if(idx===4) updateSeafoodPrice(); if(idx===6){ refreshMorningSlot(); updateSeafoodPrice(); computeSeafoodMax(); } if(idx===7) refreshSplitUI(); if(idx===8) generateQuote(); }
 
 function validateStep(idx){
-  if(idx===0){ if(!selectedGoal){ showPopup("Please choose a goal."); return false; } return true; }
-  if(idx===1){ computeRecommendation(); return true; }
-  if(idx===2){ if(!selectedPlan){ showPopup("Please choose a plan."); return false; } return true; }
-  if(idx===3){ let any=["breakfast","lunch","dinner","snack","juice1","juice2"].some(id=>document.getElementById(id).checked); if(!any){ showPopup("Please select at least one meal."); return false; } return true; }
-  if(idx===4){ if(!document.querySelector('input[name="duration"]:checked')){ showPopup("Please choose a duration."); return false; } return true; }
-  if(idx===5){ return validateSlots(); }
-  if(idx===6){
+  if(idx===0){
+    let phone=document.getElementById("clientPhone").value.replace(/\D/g,'');
+    if(phone.length!==10){ showPopup("Please enter a valid 10-digit phone number."); return false; }
+    if(!document.getElementById("clientName").value.trim()){ showPopup("Please enter your name."); return false; }
+    return true;
+  }
+  if(idx===1){ if(!selectedGoal){ showPopup("Please choose a goal."); return false; } return true; }
+  if(idx===2){ computeRecommendation(); return true; }
+  if(idx===3){ if(!selectedPlan){ showPopup("Please choose a plan."); return false; } return true; }
+  if(idx===4){ let any=["breakfast","lunch","dinner","snack","juice1","juice2"].some(id=>document.getElementById(id).checked); if(!any){ showPopup("Please select at least one meal."); return false; } return true; }
+  if(idx===5){ if(!document.querySelector('input[name="duration"]:checked')){ showPopup("Please choose a duration."); return false; } return true; }
+  if(idx===6){ return validateSlots(); }
+  if(idx===7){
     let name=document.getElementById("clientName").value.trim();
     let phone=document.getElementById("clientPhone").value.replace(/\D/g,'');
     if(!name){ showPopup("Please enter your name."); return false; }
@@ -782,14 +797,14 @@ function selectGoal(card, goal){
   document.querySelectorAll('.goalCard').forEach(c=>c.classList.remove('active'));
   card.classList.add('active');
   selectedGoal = goal;
-  autoNext(0);
+  autoNext(1);
 }
 function skipBody(){
   document.getElementById("age").value="";
   document.getElementById("heightFt").value="";
   document.getElementById("heightIn").value="";
   document.getElementById("weight").value="";
-  bmiValue=0; computeRecommendation(); showStep(2); onEnter(2);
+  bmiValue=0; computeRecommendation(); showStep(3); onEnter(3);
 }
 function computeRecommendation(){
   let ft=parseFloat(document.getElementById("heightFt").value)||0;
@@ -801,26 +816,27 @@ function computeRecommendation(){
 }
 function renderPlans(){
   if(!recommendedPlan) computeRecommendation();
+  let pick=(prefPlan && PLANS[prefPlan]) ? prefPlan : recommendedPlan;
   let order=[recommendedPlan];
   GOAL_PLANS[selectedGoal].forEach(p=>{ if(!order.includes(p)) order.push(p); });
   Object.keys(PLANS).forEach(p=>{ if(!order.includes(p)) order.push(p); });
   let html="";
   order.forEach(p=>{
     let inGoal = GOAL_PLANS[selectedGoal].includes(p);
-    let isSelected = (p===recommendedPlan);
+    let isSelected = (p===pick);
     html += '<div class="plan-card'+(isSelected?' active':'')+'" onclick="selectPlan(this,\''+p+'\')">'+
             (inGoal?'<div class="recBadge">&#9733; Recommended</div>':'')+
             '<img src="'+PLANS[p].img+'" alt="'+PLANS[p].name+'"></div>';
   });
   document.getElementById("planList").innerHTML = html;
-  selectedPlan = recommendedPlan;
+  selectedPlan = pick;
 }
 function selectPlan(card, plan){
   invalidateQuote();
   document.querySelectorAll(".plan-card").forEach(c=>c.classList.remove("active"));
   card.classList.add("active");
   selectedPlan = plan;
-  autoNext(2);
+  autoNext(3);
 }
 
 function bindTiles(){
@@ -831,7 +847,7 @@ function bindTiles(){
       }else{ this.closest('.tile').classList.toggle('on', this.checked); }
     });
   });
-  document.querySelectorAll('input[name="duration"]').forEach(r=>{ r.addEventListener('change', function(){ invalidateQuote(); autoNext(4); }); });
+  document.querySelectorAll('input[name="duration"]').forEach(r=>{ r.addEventListener('change', function(){ invalidateQuote(); autoNext(5); }); });
   ["breakfast","lunch","dinner","snack","juice1","juice2","morning","afternoon","evening"].forEach(id=>{
     let el=document.getElementById(id); if(el) el.addEventListener("change", invalidateQuote);
   });
@@ -967,6 +983,7 @@ function lookupLead(phone){
       returningLead=d.lead;
       if(returningLead.name) document.getElementById("clientName").value=returningLead.name;
       if(returningLead.flat) document.getElementById("flatNo").value=returningLead.flat;
+      prefillChoices(returningLead);
       let displayLoc = returningLead.locationText || returningLead.location;
       if(displayLoc && Number(returningLead.distance)>0 && Number(returningLead.distance)<=MAX_DELIVERY_KM){
         distance=Number(returningLead.distance);
@@ -1000,6 +1017,28 @@ function lookupLead(phone){
       showPopup("Welcome back! We've filled in your saved details.");
     })
     .catch(()=>{ document.getElementById("phoneSpinner").style.display="none"; });
+}
+/* last time's answers -> this time's form (goal is asked fresh each time) */
+let prefPlan="";
+function prefillChoices(l){
+  let g=id=>document.getElementById(id);
+  if(l.age && !g("age").value) g("age").value=l.age;
+  let hm=String(l.height||"").match(/(\d+)\s*ft\s*(\d+)?/i);
+  if(hm && !g("heightFt").value){ g("heightFt").value=hm[1]; g("heightIn").value=hm[2]||0; }
+  if(l.weight && !g("weight").value) g("weight").value=l.weight;
+  Object.keys(PLANS).forEach(c=>{ if(PLANS[c].name===String(l.plan||"").trim()) prefPlan=c; });
+  // seafood count — computeSeafoodMax() clamps it on the Slot step if meals/duration changed
+  let sq=parseInt(l.seafoodQty,10)||0;
+  if(sq>0) seafoodQty=sq;
+  let tick=(id,on)=>{ let el=g(id); if(!el) return; el.checked=on; let t=el.closest(".tile"); if(t) t.classList.toggle("on",on); };
+  let MEAL={ "breakfast":"breakfast","lunch":"lunch","dinner":"dinner","snack":"snack","1 juice":"juice1","2 juices":"juice2" };
+  let meals=String(l.meals||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+  if(meals.length) Object.keys(MEAL).forEach(k=>tick(MEAL[k], meals.indexOf(k)>=0));
+  let DUR={ "1 week":"w","26 days":"m","3 months":"q" }, dv=DUR[String(l.duration||"").trim().toLowerCase()];
+  if(dv) document.querySelectorAll('input[name="duration"]').forEach(r=>tick2(r, r.value===dv));
+  let slots=String(l.slots||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+  if(slots.length) ["morning","afternoon","evening"].forEach(s=>tick(s, slots.indexOf(s)>=0));
+  function tick2(r,on){ r.checked=on; let t=r.closest(".tile"); if(t) t.classList.toggle("on",on); }
 }
 function changeLocation(){
   distance=0; mapsLink="";
@@ -1121,7 +1160,8 @@ function generateQuote(){
       mapsLink2:hasLoc2?mapsLink2:"",
       splitMode: hasLoc2 ? (splitMode==="B"?"Slots":"Days") : "",
       splitDetail: splitDetail,
-      locName1: hasLoc2?name1:"", locName2: hasLoc2?name2:""
+      locName1: hasLoc2?name1:"", locName2: hasLoc2?name2:"",
+      seafoodQty: seafoodQty||""
     })
   });
 
@@ -1414,13 +1454,34 @@ function onPaid(res){
   if(String(p.billNo)!==String(b.billNo)) p={ billNo:b.billNo };
   if(!p.marked){ markBookedRetry(p.phone||b.phone,0); p.marked=true; savePending(p); }
   let wa="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(paidMessage(b,p,res.paymentId));
+  if(!p.waSent){ p.waSent=true; savePending(p); }   // paid: never offer "finish your payment" again
+  showPaid(b,p,wa);
+}
+function showPaid(b,p,wa){
   overlay({ title:"Payment received ✓",
     text:"<b>"+rupees(b.grand)+"</b> paid for Bill #"+esc(b.billNo)+".<br>You're all set — choose your meals in the <b>Friska Client Center</b>. Log in with <b>"+esc(p.phone||b.phone)+"</b>.",
     buttons:[ { label:"Go to Client Center", onClick:()=>{ location.href=CLIENT_CENTER_URL; } },
-              { label:"Send details on WhatsApp", ghost:true, onClick:()=>{ location.href=wa; } },
-              { label:"Download paid bill", ghost:true, onClick:()=>downloadBill(b,true) },
+              { label:"Message us on WhatsApp", ghost:true, onClick:()=>{ location.href=wa; } },
+              { label:"View bill", ghost:true, onClick:()=>viewBill(b,true,()=>showPaid(b,p,wa)) },
               { label:"Done", ghost:true, onClick:()=>{ clearPending(); overlay(null); } } ] });
-  if(!p.waSent){ p.waSent=true; savePending(p); setTimeout(()=>{ location.href=wa; },1600); }
+}
+
+/* bill image shown in the popup, with Download; Back returns to the previous popup */
+async function viewBill(b, paid, back){
+  overlay({ title:"Bill #"+b.billNo, text:"Preparing your bill…", spin:true });
+  try{
+    if(typeof html2canvas!=="function") throw new Error("Bill viewer unavailable");
+    buildInvoice(b,paid);
+    let blob=await invoiceBlob();
+    let u=URL.createObjectURL(blob);
+    overlay({ title:"Bill #"+b.billNo,
+      text:"<img src='"+u+"' alt='Bill' style='width:100%;border-radius:10px;box-shadow:0 2px 10px rgba(20,33,62,.14);margin-top:4px'>",
+      buttons:[ { label:"Download bill", onClick:()=>{ let a=document.createElement("a"); a.href=u; a.download="Friska_Bill_"+b.billNo+(paid?"_Paid":"")+".png"; document.body.appendChild(a); a.click(); a.remove(); } },
+                { label:"Back", ghost:true, onClick:()=>{ URL.revokeObjectURL(u); back?back():overlay(null); } } ] });
+  }catch(e){
+    overlay({ title:"Couldn't show the bill", text:esc(e.message),
+      buttons:[ { label:"Back", ghost:true, onClick:()=>{ back?back():overlay(null); } } ] });
+  }
 }
 
 /* unpaid checkout left behind: Back from Razorpay, or the page reopened */
