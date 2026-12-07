@@ -977,7 +977,7 @@ document.getElementById("clientPhone").addEventListener("input", function(){
 /* Already in Master Client List? -> point them to the Client Center.
    Uses the operations script's existing authCheck (same one the Client Center
    login uses). OPS_API_URL = the API_URL in client/config.js. */
-const OPS_API_URL = "https://script.google.com/macros/s/AKfycbzYOUnC3Qpo0xHgO3IUsdIvCQ2RvUkhfDW85UL01NGHGYXq3wCdqsPVLw6S6rM-fu3L/exec";
+const OPS_API_URL = "";
 let masterName="";          // name from Master Client List — wins over the leads sheet
 function checkExistingClient(phone){
   if(!OPS_API_URL) return Promise.resolve(false);
@@ -1283,6 +1283,15 @@ function renderTrial(){
   document.getElementById("trialPanel").innerHTML = html;
 }
 
+/* LeadFlags (leads.html): Pay pending / Paid, with bill no. + amount */
+function leadFlag(action, data, attempt){
+  attempt=attempt||0;
+  if(!PRICING_URL || attempt>3) return;
+  fetch(PRICING_URL+"?action="+action,{ method:"POST", keepalive:true, body:JSON.stringify(data) })
+    .then(r=>r.json())
+    .catch(()=>setTimeout(()=>leadFlag(action,data,attempt+1),1500));
+}
+
 function markBookedRetry(phone, attempt){
   if(attempt>3) { console.error("markBooked failed after 3 retries"); return; }
   fetch(PRICING_URL + "?action=markBooked", {
@@ -1434,6 +1443,7 @@ async function bookNow(trial){
       split: trial ? (q.trialLocText||q.splitDetail) : q.splitDetail,
       ts:Date.now()
     });
+    leadFlag("markCheckout",{ phone:document.getElementById("clientPhone").value.replace(/\D/g,''), billNo:res.billNo, amount:res.bill.grand });
     overlay({ title:"Bill #"+res.billNo+" is ready",
       text:"Your bill is downloading. Taking you to secure payment of <b>"+rupees(res.bill.grand)+"</b>…", spin:true });
     await downloadBill(res.bill,false);
@@ -1487,7 +1497,7 @@ function paidMessage(b, p, payId){
 function onPaid(res){
   let b=res.bill, p=loadPending()||{};
   if(String(p.billNo)!==String(b.billNo)) p={ billNo:b.billNo };
-  if(!p.marked){ markBookedRetry(p.phone||b.phone,0); p.marked=true; savePending(p); }
+  if(!p.marked){ leadFlag("markPaid",{ phone:p.phone||b.phone, billNo:b.billNo, amount:b.grand }); p.marked=true; savePending(p); }
   let wa="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(paidMessage(b,p,res.paymentId));
   if(!p.waSent){ p.waSent=true; savePending(p); }   // paid: never offer "finish your payment" again
   showPaid(b,p,wa);
