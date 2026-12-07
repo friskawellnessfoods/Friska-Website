@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 <style>
 
@@ -181,7 +182,7 @@ padding:6px 12px; border-radius:99px; margin-bottom:12px;
 .stepTitle{ font-size:24px; font-weight:700; margin:0 0 5px; color:var(--navy); line-height:1.2; }
 .stepSub{ font-size:14px; color:var(--muted); margin-bottom:20px; line-height:1.5; }
 
-input[type="text"],input[type="tel"],input[type="number"]{
+input[type="text"],input[type="tel"],input[type="number"],input[type="date"]{
 width:100%; padding:15px 14px; margin-top:10px;
 border-radius:13px; border:1.5px solid #e2e7f1; font-size:16px; background:#fbfcfe;
 }
@@ -295,6 +296,48 @@ padding:18px 12px; cursor:pointer; transition:all .15s ease; text-align:center;
 .btnTrial{ width:100%; margin-top:12px; padding:14px; border:none; border-radius:12px; background:var(--accent); color:white; font-weight:700; font-size:15px; cursor:pointer; font-family:"Poppins",system-ui,sans-serif; box-shadow:0 6px 16px rgba(16,185,129,0.28); }
 
 .navRow{ display:flex; gap:12px; margin-top:26px; }
+input[type="date"]{ cursor:pointer; color:var(--ink); min-height:52px; }
+
+/* ---- checkout overlay ---- */
+.ckOverlay{ position:fixed; inset:0; z-index:2000; background:rgba(10,20,60,0.55); backdrop-filter:blur(3px); display:none; align-items:center; justify-content:center; padding:20px; }
+.ckCard{ background:white; border-radius:22px; padding:26px 22px 22px; width:100%; max-width:380px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.30); }
+.ckTitle{ font-family:"Poppins",system-ui,sans-serif; font-size:20px; font-weight:700; color:var(--navy); margin-bottom:8px; }
+.ckText{ font-size:14px; color:var(--muted); line-height:1.55; }
+.ckText b{ color:var(--navy); }
+.ckSpin{ width:34px; height:34px; margin:16px auto 4px; border:3px solid #e2e7f1; border-top-color:var(--accent); border-radius:50%; animation:ckspin .8s linear infinite; }
+@keyframes ckspin{ to{ transform:rotate(360deg); } }
+.ckBtns{ display:flex; flex-direction:column; gap:10px; margin-top:18px; }
+.ckBtn{ padding:14px; border-radius:13px; border:none; background:var(--accent); color:white; font-family:"Poppins",system-ui,sans-serif; font-weight:700; font-size:15px; cursor:pointer; }
+.ckBtn.ghost{ background:white; color:var(--navy); border:1.5px solid #e2e7f1; }
+
+/* ---- bill image (rendered off-screen, then downloaded) ---- */
+#invoiceWrap{ position:fixed; left:-9999px; top:0; }
+#invoice{ width:760px; background:#fff; color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; border-radius:18px; overflow:hidden; box-shadow:0 0 0 1px #e6e9f2; }
+#invoice .ihead{ background:linear-gradient(135deg,var(--navy) 0%,#16277f 60%,#0f7a55 160%); color:#fff; display:flex; align-items:center; gap:16px; padding:20px 24px; }
+#invoice .ihead img{ width:70px; height:70px; object-fit:contain; background:#fff; border-radius:14px; padding:6px; }
+#invoice .ihead h2{ margin:0; font-size:26px; font-weight:800; }
+#invoice .ihead .tg{ font-size:14px; font-weight:600; color:#bfe8d6; margin:2px 0 6px; }
+#invoice .ihead .reg{ font-size:11px; opacity:.85; line-height:1.5; }
+#invoice .ihead .invno{ margin-left:auto; text-align:right; }
+#invoice .ihead .invno .lab{ font-size:11px; letter-spacing:1px; text-transform:uppercase; opacity:.8; }
+#invoice .ihead .invno .no{ font-size:30px; font-weight:800; }
+#invoice .meta{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:#eef1f7; padding:1px; }
+#invoice .meta .cell{ background:#fff; padding:11px 16px; }
+#invoice .meta .lab{ font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:700; }
+#invoice .meta .val{ font-size:14px; font-weight:700; margin-top:2px; }
+#invoice .meta .val.big{ font-size:17px; color:var(--navy); }
+#invoice table.itab{ width:100%; border-collapse:collapse; }
+#invoice table.itab th{ background:var(--navy); color:#fff; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; padding:9px 16px; text-align:right; }
+#invoice table.itab th:first-child{ text-align:left; }
+#invoice table.itab td{ padding:9px 16px; font-size:13.5px; border-bottom:1px solid #eef1f7; text-align:right; font-variant-numeric:tabular-nums; }
+#invoice table.itab td:first-child{ text-align:left; font-weight:600; }
+#invoice table.itab tr.sub td{ background:#f7f9fc; color:var(--muted); font-weight:600; }
+#invoice .grand{ display:flex; justify-content:space-between; align-items:center; background:var(--accent-soft); padding:14px 20px; font-weight:800; }
+#invoice .grand .gl{ font-size:14px; color:var(--navy); text-transform:uppercase; letter-spacing:.06em; }
+#invoice .grand .gv{ font-size:24px; color:var(--navy); }
+#invoice .bank{ display:flex; gap:18px; padding:14px 20px; border-top:1px solid #eef1f7; font-size:11.5px; line-height:1.7; }
+#invoice .bank .upi{ font-weight:800; color:var(--navy); font-size:13px; }
+#invoice .footnote{ padding:8px 20px 14px; font-size:10px; color:var(--muted); font-style:italic; }
 .btn{ flex:1; padding:15px; border:none; border-radius:14px; font-size:16px; font-weight:700; cursor:pointer; }
 .btnPrimary{ background:var(--navy); color:white; box-shadow:0 6px 16px rgba(10,26,110,0.22); }
 .btnPrimary:active{ background:var(--navy-deep); }
@@ -528,6 +571,10 @@ box-shadow:0 4px 14px rgba(20,33,62,0.06);
 </div>
 </div>
 
+<label class="fieldLabel" for="startDate">Start date</label>
+<input type="date" id="startDate" onclick="try{this.showPicker()}catch(e){}">
+<div class="addonNote">We deliver Mon&ndash;Sat. The earliest start is tomorrow.</div>
+
 <div class="navRow"><button class="btn btnGhost" onclick="back(6)">&#8592;</button><button class="btn btnPrimary" onclick="next(6)">See your price</button></div>
 </div>
 
@@ -544,7 +591,15 @@ box-shadow:0 4px 14px rgba(20,33,62,0.06);
 </div>
 </div>
 
-<div class="bookBar" id="bookBar"><button onclick="bookNow()">Book Now</button></div>
+<div class="bookBar" id="bookBar"><button onclick="bookNow()">Book &amp; Pay</button></div>
+
+<div class="ckOverlay" id="ckOverlay"><div class="ckCard">
+<div class="ckTitle" id="ckTitle"></div>
+<div class="ckText" id="ckText"></div>
+<div class="ckSpin" id="ckSpin"></div>
+<div class="ckBtns" id="ckBtns"></div>
+</div></div>
+<div id="invoiceWrap"><div id="invoice"></div></div>
 <div id="toastPopup" class="toastPopup"><span id="toastMessage"></span></div>
 
 <script src="config.js"></script>
@@ -698,6 +753,10 @@ function validateStep(idx){
     if(phone.length!==10){ showPopup("Please enter a valid 10-digit phone number."); return false; }
     if(!document.getElementById("flatNo").value.trim()){ showPopup("Please enter your flat no. / landmark."); return false; }
     if(distance<=0){ showPopup("Please select your delivery location from the suggestions."); return false; }
+    let sd=document.getElementById("startDate").value;
+    if(!sd){ showPopup("Please choose a start date."); return false; }
+    if(sd<tomorrowYmd()){ showPopup("The earliest start date is tomorrow."); return false; }
+    if(isSundayYmd(sd)){ showPopup("We don't deliver on Sundays — please pick another start date."); return false; }
     if(hasLoc2){
       if(!document.getElementById("flatNo2").value.trim()){ showPopup("Please enter flat no. / landmark for your 2nd location."); return false; }
       if(distance2<=0){ showPopup("Please select your 2nd delivery location from the suggestions."); return false; }
@@ -1084,12 +1143,13 @@ function generateQuote(){
       row("Meals",meals.join(", "))+
       (seafoodQty>0 ? row("Seafood", seafoodQty+" meal(s) (+&#8377;"+seafoodExtra+")") : "")+
       row("Duration",durationText)+
+      row("Start date",fmtYmd(document.getElementById("startDate").value))+
       row("Slots",slots.join(", "))+ (hasLoc2 ? row(name1,flatText)+row(name2,flat2Text)+row("Split",splitDetail)
                : row("Flat / Landmark",flatText))+
       row("Delivery", hasLoc2 ? (name1+" "+roundedDistance+" km / "+name2+" "+roundedDistance2+" km") : (roundedDistance+" km"))+
     "</div>";
 
-  lastQuote={ planText:planText, durationText:durationText, duration:duration,
+  lastQuote={ planText:planText, durationText:durationText, duration:duration, flat:flatText,
     meals:meals.join(", "), addons:addons, slots:slots.join(", "),
     total:total.toFixed(0), name:name,
     hasLoc2:hasLoc2, splitMode:splitMode, splitDetail:splitDetail, name1:name1, name2:name2,
@@ -1131,7 +1191,7 @@ function renderTrial(){
   q.trialTotal = t.toFixed(0);
   html += "<div class='priceRow'><div class='priceLabel'>2-Day Trial</div><div class='priceValue'>&#8377;"+q.trialTotal+"</div></div>"+
           "<div class='resultNote'>Includes delivery &amp; taxes &middot; starts tomorrow</div>"+
-          "<button type='button' class='btnTrial' onclick='bookNow(true)'>Book 2-day trial</button>";
+          "<button type='button' class='btnTrial' onclick='bookNow(true)'>Pay &amp; book 2-day trial</button>";
   document.getElementById("trialPanel").innerHTML = html;
 }
 
@@ -1148,38 +1208,220 @@ function markBookedRetry(phone, attempt){
   });
 }
 
-function bookNow(trial){
+/* ===================== CHECKOUT =====================
+   Book -> server makes the bill (price + bill no worked out there) -> bill image
+   downloads -> Razorpay -> back here -> payment confirmed -> WhatsApp. */
+const BILLS_API_URL="https://script.google.com/macros/s/AKfycbwI8_v36JJrkAXVhfGIAirSC3IUHbe6l-3WLeeTETg1SGRUcn4M_dPjN9azSCbgTBD1/exec";
+const BIZ={name:"Friska Wellness",tagline:"Healthy Meals",address:"Moti Nagar, Hyderabad, Telangana 500018",gst:"38AAKFF6850B1ZI",fssai:"23624030000435",upi:"friskawellnessllp@idfcbank",acHolder:"FRISKA WELLNESS LLP",acNumber:"50200087206209",ifsc:"HDFC0005486",branch:"LIBERTY CROSS ROADS",acType:"CURRENT",logo:"logo.png"};
+const MON3=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+let ckBusy=false;
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function money2(n){ return String(Math.round((Number(n)||0)*100)/100); }
+function rupees(n){ return "&#8377;"+money2(n); }
+function fmtYmd(s){ if(!s) return ""; let p=String(s).slice(0,10).split("-"); return p.length===3 ? (+p[2])+" "+MON3[+p[1]-1]+" "+p[0] : String(s); }
+
+async function billsPost(action, params){
+  let body=new URLSearchParams(); body.set("action",action);
+  for(let k in params) body.set(k,params[k]);
+  let r=await fetch(BILLS_API_URL,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:body.toString()});
+  let t=await r.text();
+  try{ return JSON.parse(t); }catch(e){ throw new Error("Server busy — please try again."); }
+}
+
+function checkoutPayload(trial){
+  let g=id=>document.getElementById(id);
+  let durEl=document.querySelector('input[name="duration"]:checked');
+  let sl={}; selectedSlots().forEach(s=>{ sl[s]=slotLoc[s]||1; });
+  return {
+    name:g("clientName").value.trim(),
+    phone:g("clientPhone").value.replace(/\D/g,''),
+    flat:g("flatNo").value.trim(),
+    location:g("location").value,
+    plan:selectedPlan,
+    duration:durEl?durEl.value:"",
+    trial:!!trial,
+    meals:{ breakfast:g("breakfast").checked, lunch:g("lunch").checked, dinner:g("dinner").checked,
+            snack:g("snack").checked, juice1:g("juice1").checked, juice2:g("juice2").checked },
+    seafoodQty:seafoodQty,
+    slots:selectedSlots().map(s=>SLOT_NAME[s]),
+    dist1:distance, dist2:hasLoc2?distance2:0,
+    hasLoc2:hasLoc2, splitMode:splitMode, loc2Days:loc2Days, slotLoc:sl, trialLoc:trialLoc,
+    locName1:locName(1), locName2:locName(2),
+    start:g("startDate").value,
+    returnUrl:location.origin+location.pathname
+  };
+}
+
+/* ---- overlay ---- */
+function overlay(o){
+  let ov=document.getElementById("ckOverlay");
+  if(!o){ ov.style.display="none"; return; }
+  document.getElementById("ckTitle").textContent=o.title||"";
+  document.getElementById("ckText").innerHTML=o.text||"";
+  document.getElementById("ckSpin").style.display=o.spin?"block":"none";
+  let b=document.getElementById("ckBtns"); b.innerHTML="";
+  (o.buttons||[]).forEach(x=>{
+    let e=document.createElement("button"); e.type="button";
+    e.className="ckBtn"+(x.ghost?" ghost":""); e.textContent=x.label; e.onclick=x.onClick;
+    b.appendChild(e);
+  });
+  ov.style.display="flex";
+}
+
+/* ---- bill image: same layout as billing.html ---- */
+function isDelId(id){ return String(id||"").indexOf("delivery")===0; }
+function buildInvoice(b, paid){
+  let lines=b.lines||[], rows="";
+  lines.filter(l=>!isDelId(l.id)&&l.qty>0).forEach(l=>{
+    rows+="<tr><td>"+esc(l.label)+"</td><td>"+l.qty+"</td><td>"+money2(l.rate)+"</td><td>"+money2(l.qty*l.rate)+"</td></tr>";
+  });
+  rows+="<tr class='sub'><td>GST ("+(b.gstPct||5)+"%, food only)</td><td></td><td></td><td>"+money2(b.gst)+"</td></tr>";
+  lines.filter(l=>isDelId(l.id)&&l.qty>0).forEach(l=>{
+    rows+="<tr><td>"+esc(l.label)+"</td><td>"+l.qty+"</td><td>"+money2(l.rate)+"</td><td>"+money2(l.qty*l.rate)+"</td></tr>";
+  });
+  document.getElementById("invoice").innerHTML=
+    "<div class='ihead'><img src='"+BIZ.logo+"' onerror=\"this.style.display='none'\"><div><h2>"+BIZ.name+"</h2><div class='tg'>"+BIZ.tagline+"</div>"+
+      "<div class='reg'>"+BIZ.address+"<br>GST "+BIZ.gst+" · FSSAI "+BIZ.fssai+"</div></div>"+
+      "<div class='invno'><div class='lab'>Invoice</div><div class='no'>"+esc(b.billNo)+"</div></div></div>"+
+    "<div class='meta'>"+
+      "<div class='cell'><div class='lab'>Client</div><div class='val big'>"+esc(b.client)+"</div></div>"+
+      "<div class='cell'><div class='lab'>Plan</div><div class='val'>"+esc(b.plan)+" · "+esc(b.durLabel)+"</div></div>"+
+      "<div class='cell'><div class='lab'>Bill date</div><div class='val'>"+fmtYmd(b.date)+"</div></div>"+
+      "<div class='cell'><div class='lab'>Cycle start</div><div class='val'>"+fmtYmd(b.start)+"</div></div>"+
+      "<div class='cell'><div class='lab'>Cycle end</div><div class='val'>"+fmtYmd(b.end)+"</div></div>"+
+      "<div class='cell'><div class='lab'>Days</div><div class='val'>"+(b.days||"")+"</div></div></div>"+
+    "<table class='itab'><thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Price</th></tr></thead><tbody>"+rows+"</tbody></table>"+
+    "<div class='grand'><span class='gl'>"+(paid?"Paid":"Total payable")+"</span><span class='gv'>&#8377;"+money2(b.grand)+"</span></div>"+
+    "<div class='bank'><div style='flex:1'><div class='upi'>UPI : "+BIZ.upi+"</div>"+BIZ.acHolder+"<br>A/C "+BIZ.acNumber+" · "+BIZ.acType+"</div>"+
+      "<div style='flex:1'>IFSC "+BIZ.ifsc+"<br>"+BIZ.branch+"</div></div>"+
+    "<div class='footnote'>*Please read all Terms &amp; Conditions on delivery timings, meal storage &amp; shelf life — refunds, substitutions &amp; cancellation policy on our website.</div>";
+}
+async function invoiceBlob(){
+  let imgs=Array.from(document.getElementById("invoice").querySelectorAll("img"));
+  await Promise.all(imgs.map(im=>(im.complete&&im.naturalWidth)?Promise.resolve():new Promise(r=>{im.onload=r;im.onerror=r;setTimeout(r,2000);})));
+  let c=await html2canvas(document.getElementById("invoice"),{scale:2,backgroundColor:"#ffffff"});
+  return await new Promise((res,rej)=>c.toBlob(x=>x?res(x):rej(new Error("image failed")),"image/png"));
+}
+async function downloadBill(b, paid){
+  try{
+    if(typeof html2canvas!=="function") return false;
+    buildInvoice(b,paid);
+    let blob=await invoiceBlob();
+    let u=URL.createObjectURL(blob), a=document.createElement("a");
+    a.href=u; a.download="Friska_Bill_"+b.billNo+(paid?"_Paid":"")+".png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),4000);
+    return true;
+  }catch(e){ console.warn("bill image failed",e); return false; }
+}
+
+/* ---- pending checkout, kept across the Razorpay round trip ---- */
+function savePending(p){ try{ localStorage.setItem("friska_pending",JSON.stringify(p)); }catch(e){} }
+function loadPending(){ try{ return JSON.parse(localStorage.getItem("friska_pending")||"null"); }catch(e){ return null; } }
+function clearPending(){ try{ localStorage.removeItem("friska_pending"); }catch(e){} }
+
+/* Book Now (full plan) or the trial button */
+async function bookNow(trial){
+  trial = trial===true;
+  if(ckBusy) return;
   let q=lastQuote;
   if(!q){ showPopup("Please generate a quote first."); return; }
-  
-  /* mark this lead as Booked in the backend (read later in leads.html) */
-  let bookedPhone=document.getElementById("clientPhone").value.replace(/\D/g,'');
-  markBookedRetry(bookedPhone, 0);
-
-  let clientName=q.name || document.getElementById("clientName").value.trim();
-  let wantTrial = trial===true;
-  let addonLine = q.addons ? ("Add-on: "+q.addons+".%0A") : "";
-  let enc=encodeURIComponent;
-  let locLine = q.hasLoc2 ? ("Delivery: "+enc(q.name1)+" and "+enc(q.name2)+" ("+enc(q.splitDetail)+").%0A") : "";
-  let trialLocLine = (wantTrial && q.trialLocText) ? ("Trial delivery: "+enc(q.trialLocText)+".%0A") : "";
-
-  let message;
-  if(wantTrial){
-    let t=new Date(Date.now()+86400000);
-    let tomorrow=t.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
-    message="Hello Friska Wellness,%0A%0A"+"My name is "+clientName+".%0A"+
-      "I have opted for the "+q.planText+" plan.%0A"+
-      "I would like to START WITH THE 2-DAY TRIAL from tomorrow ("+tomorrow+").%0A"+
-      "Meals: "+q.meals+".%0A"+addonLine+trialLocLine+"%0A"+
-      "Please confirm my trial and share the menu & payment details.%0A%0AThank you.";
-  } else {
-    message="Hello Friska Wellness,%0A%0A"+"My name is "+clientName+".%0A"+
-      "I have opted for the "+q.planText+" plan for "+q.durationText+".%0A"+addonLine+locLine+"%0A"+
-      "I would like to proceed with the subscription.%0A"+
-      "Please share the weekly menu and payment details.%0A%0AThank you.";
-  }
-  window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+message,"_blank");
+  if(trial && !q.trialTotal) renderTrial();
+  ckBusy=true;
+  overlay({ title:"Generating your bill", text:"Please wait a moment…", spin:true });
+  try{
+    let res=await billsPost("createWebBill",{ payload:JSON.stringify(checkoutPayload(trial)) });
+    if(!res||!res.ok) throw new Error((res&&res.message)||"Could not create your bill.");
+    savePending({
+      billNo:res.billNo, plid:res.plid, payUrl:res.payUrl, grand:res.bill.grand, trial:trial,
+      name:q.name, phone:document.getElementById("clientPhone").value.replace(/\D/g,''),
+      meals:q.meals, addons:trial?"":q.addons, flat:q.flat,
+      hasLoc2:q.hasLoc2, name1:q.name1, name2:q.name2,
+      split: trial ? (q.trialLocText||q.splitDetail) : q.splitDetail,
+      ts:Date.now()
+    });
+    overlay({ title:"Bill #"+res.billNo+" is ready",
+      text:"Your bill is downloading. Taking you to secure payment of <b>"+rupees(res.bill.grand)+"</b>…", spin:true });
+    await downloadBill(res.bill,false);
+    setTimeout(()=>{ location.href=res.payUrl; },1200);
+  }catch(err){
+    overlay({ title:"Couldn't start payment", text:esc(err.message),
+      buttons:[ { label:"Try again", onClick:()=>{ overlay(null); bookNow(trial); } },
+                { label:"Close", ghost:true, onClick:()=>overlay(null) } ] });
+  }finally{ ckBusy=false; }
 }
+
+async function checkPayment(billNo, plid){
+  overlay({ title:"Confirming your payment", text:"Bill #"+esc(billNo)+" — this takes a few seconds.", spin:true });
+  let res=null;
+  for(let i=0;i<4;i++){
+    try{ res=await billsPost("webBillStatus",{ billNo:billNo, plid:plid }); }catch(e){ res=null; }
+    if(res && res.ok && res.paid) break;
+    if(res && res.ok===false && res.message==="Bill not found") break;
+    if(i<3) await new Promise(r=>setTimeout(r,2500));
+  }
+  if(!res || !res.ok){
+    overlay({ title:"Couldn't confirm yet", text:esc((res&&res.message)||"We couldn't reach the server.")+"<br>If money was debited, it will still be recorded.",
+      buttons:[ { label:"Check again", onClick:()=>checkPayment(billNo,plid) },
+                { label:"Contact us on WhatsApp", ghost:true, onClick:()=>{ location.href="https://wa.me/"+SUPPORT_NUMBER+"?text="+encodeURIComponent("Hello Friska Wellness, I paid for Bill #"+billNo+" on the website but it did not confirm."); } },
+                { label:"Close", ghost:true, onClick:()=>overlay(null) } ] });
+    return;
+  }
+  if(res.paid){ onPaid(res); return; }
+  overlay({ title:"Payment not completed", text:"Bill #"+esc(billNo)+" for <b>"+rupees(res.bill.grand)+"</b> is still unpaid.",
+    buttons:[ { label:"Pay now", onClick:()=>{ location.href=res.bill.payUrl; } },
+              { label:"I've paid — check again", ghost:true, onClick:()=>checkPayment(billNo,plid) },
+              { label:"Start over", ghost:true, onClick:()=>{ clearPending(); overlay(null); } } ] });
+}
+
+function paidMessage(b, p, payId){
+  let L=[];
+  L.push("Hello Friska Wellness,","");
+  L.push("My name is "+(b.client||p.name||"")+".");
+  L.push("I have paid ₹"+money2(b.grand)+" for Bill #"+b.billNo+".");
+  L.push("Plan: "+b.plan+" · "+b.durLabel);
+  L.push("Start date: "+fmtYmd(b.start)+(b.end&&b.end!==b.start?" (till "+fmtYmd(b.end)+")":""));
+  if(p.meals) L.push("Meals: "+p.meals);
+  if(p.addons) L.push("Add-on: "+p.addons);
+  if(b.slots) L.push("Slots: "+b.slots);
+  if(p.hasLoc2) L.push("Delivery: "+p.name1+" & "+p.name2+" ("+p.split+")");
+  else if(p.flat) L.push("Flat / Landmark: "+p.flat);
+  if(payId) L.push("Payment ID: "+payId);
+  L.push("","Please confirm my subscription.","","Thank you.");
+  return L.join("\n");
+}
+function onPaid(res){
+  let b=res.bill, p=loadPending()||{};
+  if(String(p.billNo)!==String(b.billNo)) p={ billNo:b.billNo };
+  if(!p.marked){ markBookedRetry(p.phone||b.phone,0); p.marked=true; savePending(p); }
+  let wa="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(paidMessage(b,p,res.paymentId));
+  overlay({ title:"Payment received ✓",
+    text:"<b>"+rupees(b.grand)+"</b> paid for Bill #"+esc(b.billNo)+".<br>Opening WhatsApp to send us your details…",
+    buttons:[ { label:"Send details on WhatsApp", onClick:()=>{ location.href=wa; } },
+              { label:"Download paid bill", ghost:true, onClick:()=>downloadBill(b,true) },
+              { label:"Done", ghost:true, onClick:()=>{ clearPending(); overlay(null); } } ] });
+  if(!p.waSent){ p.waSent=true; savePending(p); setTimeout(()=>{ location.href=wa; },1600); }
+}
+
+/* unpaid checkout left behind: Back from Razorpay, or the page reopened */
+function offerPending(){
+  let p=loadPending();
+  if(!p || p.waSent || !p.payUrl) return;
+  if(Date.now()-(p.ts||0) > 2*3600*1000){ clearPending(); return; }
+  overlay({ title:"Finish your payment", text:"Bill #"+esc(p.billNo)+" for <b>"+rupees(p.grand)+"</b> is waiting.",
+    buttons:[ { label:"Pay now", onClick:()=>{ location.href=p.payUrl; } },
+              { label:"I've paid — check", ghost:true, onClick:()=>checkPayment(p.billNo,p.plid) },
+              { label:"Change my order", ghost:true, onClick:()=>{ clearPending(); overlay(null); } } ] });
+}
+window.addEventListener("pageshow", function(ev){ if(ev.persisted) offerPending(); });
+
+/* ---- start date ---- */
+function ymdLocal(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function tomorrowYmd(){ let d=new Date(); d.setDate(d.getDate()+1); return ymdLocal(d); }
+function isSundayYmd(s){ let p=String(s).split("-").map(Number); return new Date(p[0],p[1]-1,p[2],12).getDay()===0; }
+function skipSunday(s){ let p=String(s).split("-").map(Number); let d=new Date(p[0],p[1]-1,p[2],12); if(d.getDay()===0) d.setDate(d.getDate()+1); return ymdLocal(d); }
+
 function toggleMenu(){ let m=document.getElementById("headerMenu"); m.style.display=(m.style.display==="block")?"none":"block"; }
 document.addEventListener("click", function(e){
   let menu=document.getElementById("headerMenu"), button=document.querySelector(".menuButton");
@@ -1191,6 +1433,27 @@ function showPopup(message){ let p=document.getElementById("toastPopup"); docume
 
 bindTiles();
 showStep(0);
+
+(function initStartDate(){
+  let el=document.getElementById("startDate"), t=tomorrowYmd();
+  el.min=t; el.value=skipSunday(t);
+  el.addEventListener("change", function(){
+    if(this.value && this.value<t){ this.value=skipSunday(t); showPopup("The earliest start date is tomorrow."); }
+    if(this.value && isSundayYmd(this.value)){ this.value=skipSunday(this.value); showPopup("We don't deliver on Sundays — moved to Monday."); }
+    invalidateQuote();
+  });
+})();
+
+(function handlePaymentReturn(){
+  let q=new URLSearchParams(location.search);
+  let bill=q.get("bill"), plid=q.get("razorpay_payment_link_id");
+  if(bill && plid){
+    try{ history.replaceState(null,"",location.pathname); }catch(e){}
+    checkPayment(bill, plid);
+  } else {
+    offerPending();
+  }
+})();
 
 </script>
 
