@@ -977,7 +977,7 @@ document.getElementById("clientPhone").addEventListener("input", function(){
 /* Already in Master Client List? -> point them to the Client Center.
    Uses the operations script's existing authCheck (same one the Client Center
    login uses). OPS_API_URL = the API_URL in client/config.js. */
-const OPS_API_URL = "";
+const OPS_API_URL = "https://script.google.com/macros/s/AKfycbzYOUnC3Qpo0xHgO3IUsdIvCQ2RvUkhfDW85UL01NGHGYXq3wCdqsPVLw6S6rM-fu3L/exec";
 let masterName="";          // name from Master Client List — wins over the leads sheet
 function checkExistingClient(phone){
   if(!OPS_API_URL) return Promise.resolve(false);
