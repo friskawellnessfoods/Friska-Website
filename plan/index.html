@@ -456,6 +456,9 @@ box-shadow:0 4px 14px rgba(20,33,62,0.06);
 <label class="fieldLabel">Your name</label>
 <input type="text" id="clientName" placeholder="Enter your name">
 
+<label class="fieldLabel">Flat no. / Landmark</label>
+<input type="text" id="flatNo" placeholder="e.g. Flat 302, Block B, near SBI ATM">
+
 <label class="fieldLabel">Delivery location</label>
 <div class="locWrap" id="locWrapBox">
 <input id="location" type="text" placeholder="Enter delivery location">
@@ -634,6 +637,7 @@ function validateStep(idx){
     let phone=document.getElementById("clientPhone").value.replace(/\D/g,'');
     if(!name){ showPopup("Please enter your name."); return false; }
     if(phone.length!==10){ showPopup("Please enter a valid 10-digit phone number."); return false; }
+    if(!document.getElementById("flatNo").value.trim()){ showPopup("Please enter your flat no. / landmark."); return false; }
     if(distance<=0){ showPopup("Please select your delivery location from the suggestions."); return false; }
     return true;
   }
@@ -760,6 +764,7 @@ function validateSlots(){
   return true;
 }
 document.getElementById("clientName").addEventListener("input", invalidateQuote);
+document.getElementById("flatNo").addEventListener("input", invalidateQuote);
 document.getElementById("clientPhone").addEventListener("input", function(){
   invalidateQuote();
   let phone=this.value.replace(/\D/g,'');
@@ -779,6 +784,7 @@ function lookupLead(phone){
       if(!d || !d.found) return;
       returningLead=d.lead;
       if(returningLead.name) document.getElementById("clientName").value=returningLead.name;
+      if(returningLead.flat) document.getElementById("flatNo").value=returningLead.flat;
       let displayLoc = returningLead.locationText || returningLead.location;
       if(displayLoc && Number(returningLead.distance)>0){
         distance=Number(returningLead.distance);
@@ -881,6 +887,7 @@ function generateQuote(){
   let inch=document.getElementById("heightIn").value;
   let heightText=(ft||inch)?((ft||0)+"ft "+(inch||0)+"in"):"";
   let locationText=document.getElementById("location").value;
+  let flatText=document.getElementById("flatNo").value.trim();
 
   fetch(PRICING_URL,{
     method:"POST",
@@ -892,7 +899,7 @@ function generateQuote(){
       recommended: PLANS[recommendedPlan] ? PLANS[recommendedPlan].name : "",
       meals:meals.join(", "), addons:addons, duration:durationText, slots:slots.join(", "),
       location:locationText, locationText:locationText, distance:roundedDistance, price:total,
-      mapsLink:mapsLink
+      mapsLink:mapsLink, flat:flatText
     })
   });
 
@@ -936,7 +943,7 @@ function generateQuote(){
       row("Meals",meals.join(", "))+
       (seafoodQty>0 ? row("Seafood", seafoodQty+" meal(s) (+&#8377;"+seafoodExtra+")") : "")+
       row("Duration",durationText)+
-      row("Slots",slots.join(", "))+ row("Delivery",roundedDistance+" km")+
+      row("Slots",slots.join(", "))+ row("Flat / Landmark",flatText)+ row("Delivery",roundedDistance+" km")+
     "</div>";
 
   lastQuote={ planText:planText, durationText:durationText, duration:duration,
