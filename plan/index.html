@@ -272,8 +272,26 @@ padding:18px 12px; cursor:pointer; transition:all .15s ease; text-align:center;
 .locWrap{ position:relative; margin-top:10px; }
 .locWrap input{ padding-right:54px; }
 .locBtn{ position:absolute; right:8px; top:50%; transform:translateY(-50%); border:none; background:transparent; cursor:pointer; padding:8px; }
-#locationSpinner{ position:absolute; right:46px; top:50%; transform:translateY(-50%); width:16px; height:16px; border:2px solid #ddd; border-top:2px solid var(--navy); border-radius:50%; animation:spin .8s linear infinite; display:none; }
+#locationSpinner,#locationSpinner2{ position:absolute; right:46px; top:50%; transform:translateY(-50%); width:16px; height:16px; border:2px solid #ddd; border-top:2px solid var(--navy); border-radius:50%; animation:spin .8s linear infinite; display:none; }
 @keyframes spin{ 0%{transform:translateY(-50%) rotate(0);} 100%{transform:translateY(-50%) rotate(360deg);} }
+
+.seg{ display:flex; gap:6px; }
+.seg button{ padding:8px 12px; border-radius:10px; border:1.5px solid #e2e7f1; background:white; font-weight:700; color:var(--navy); cursor:pointer; font-size:12.5px; }
+.seg button.on{ background:var(--navy); color:white; border-color:var(--navy); }
+.slotMapRow{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #eef1f7; font-size:14px; font-weight:600; color:var(--ink); }
+.slotMapRow:last-child{ border-bottom:none; }
+.modeGrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+.modeCard{ border:1.5px solid #e2e7f1; border-radius:14px; padding:12px 10px; cursor:pointer; background:white; text-align:center; transition:all .15s ease; }
+.modeCard.on{ border-color:var(--accent); background:var(--accent-soft); }
+.modeCard b{ display:block; color:var(--navy); font-size:14px; font-family:"Poppins",system-ui,sans-serif; }
+.modeCard span{ display:block; font-size:11.5px; color:var(--muted); margin-top:3px; line-height:1.35; }
+.trialHook{ display:flex; align-items:center; gap:12px; width:100%; margin-top:16px; padding:14px 16px; border:1.5px dashed var(--accent); background:var(--accent-soft); border-radius:16px; cursor:pointer; text-align:left; font-family:inherit; }
+.trialHook .thIcon{ font-size:24px; flex:none; }
+.trialHook .th1{ display:block; font-weight:800; color:var(--navy); font-size:15px; font-family:"Poppins",system-ui,sans-serif; }
+.trialHook .th2{ display:block; font-size:12px; color:#0b6b53; margin-top:2px; }
+.trialHook .thArrow{ margin-left:auto; font-size:20px; color:var(--accent); font-weight:800; }
+.trialPanel{ margin-top:12px; border:1.5px solid var(--accent); border-radius:16px; padding:14px 16px; background:white; box-shadow:0 6px 18px rgba(16,185,129,0.12); }
+.btnTrial{ width:100%; margin-top:12px; padding:14px; border:none; border-radius:12px; background:var(--accent); color:white; font-weight:700; font-size:15px; cursor:pointer; font-family:"Poppins",system-ui,sans-serif; box-shadow:0 6px 16px rgba(16,185,129,0.28); }
 
 .navRow{ display:flex; gap:12px; margin-top:26px; }
 .btn{ flex:1; padding:15px; border:none; border-radius:14px; font-size:16px; font-weight:700; cursor:pointer; }
@@ -417,11 +435,11 @@ box-shadow:0 4px 14px rgba(20,33,62,0.06);
 <div class="stepTitle">Choose duration</div>
 <div class="stepSub">How long would you like to subscribe?</div>
 <div class="tileGrid">
-<label class="tile" style="--ta:#0a1a6e;--tint:#eef1fb;"><input type="radio" name="duration" value="d"><div class="tileIcon">&#9889;</div><div class="tileLabel">2 Day Trial</div><div class="tileCheck">&#10003;</div></label>
 <label class="tile" style="--ta:#0a1a6e;--tint:#eef1fb;"><input type="radio" name="duration" value="w"><div class="tileIcon">&#128197;</div><div class="tileLabel">1 Week</div><div class="tileCheck">&#10003;</div></label>
 <label class="tile" style="--ta:#0a1a6e;--tint:#eef1fb;"><input type="radio" name="duration" value="m"><div class="tileIcon">&#128467;</div><div class="tileLabel">26 Days</div><div class="tileCheck">&#10003;</div></label>
 <label class="tile" style="--ta:#0a1a6e;--tint:#eef1fb;"><input type="radio" name="duration" value="q"><div class="tileIcon">&#127775;</div><div class="tileLabel">3 Months</div><div class="tileCheck">&#10003;</div></label>
 </div>
+<div class="infoNote">&#9889; <b>Not sure yet?</b> A <b>2-day trial</b> is available at checkout &mdash; you'll see the trial price right after your quote.</div>
 <div class="navRow"><button class="btn btnGhost" onclick="back(4)">&#8592;</button><button class="btn btnPrimary" onclick="next(4)">Continue</button></div>
 </div>
 
@@ -472,6 +490,35 @@ box-shadow:0 4px 14px rgba(20,33,62,0.06);
 <div class="addonHead">&#128205; Using your saved location</div>
 <div id="savedLocationText" style="font-size:14px;color:var(--muted);margin-top:6px;line-height:1.5;"></div>
 <button type="button" class="skipLink" style="margin:8px 0 0;" onclick="changeLocation()">Change location</button>
+</div>
+
+<label class="addonRow" id="loc2Row"><input type="checkbox" id="hasLoc2" onchange="toggleLoc2()"><div class="addonMain"><span class="addonTitle">I have a 2nd delivery location</span><span class="addonSub">e.g. Home &amp; Office</span></div></label>
+
+<div id="loc2Box" style="display:none;">
+<label class="fieldLabel">Flat no. / Landmark (2nd location)</label>
+<input type="text" id="flatNo2" placeholder="e.g. Office, 4th floor, Tower A">
+<label class="fieldLabel">2nd delivery location</label>
+<div class="locWrap">
+<input id="location2" type="text" placeholder="Enter 2nd delivery location">
+<div id="locationSpinner2"></div>
+<button type="button" class="locBtn" onclick="useCurrentLocation(2)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#0a1a6e" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="#0a1a6e"/></svg>
+</button>
+</div>
+<label class="fieldLabel">How do you split between the two?</label>
+<div class="modeGrid">
+<div class="modeCard" id="modeA" onclick="setSplitMode('A')"><b>Different days</b><span>Some days at location 1, some at location 2</span></div>
+<div class="modeCard" id="modeB" onclick="setSplitMode('B')"><b>Different slots</b><span>One slot at location 1, another at location 2</span></div>
+</div>
+<div class="addonBox" id="splitA" style="display:none;">
+<div class="addonBody" style="margin-top:0;"><span class="addonQlabel">Days per week at 2nd location</span>
+<div class="stepper"><button type="button" onclick="loc2DaysStep(-1)">&minus;</button><span id="loc2DaysLbl">1</span><button type="button" onclick="loc2DaysStep(1)">+</button></div></div>
+<div class="addonNote">We deliver Mon&ndash;Sat (6 days/week). Remaining days go to your 1st location.</div>
+</div>
+<div class="addonBox" id="splitB" style="display:none;">
+<div class="addonHead" style="font-size:14px;">Deliver each slot to</div>
+<div id="slotMap"></div>
+</div>
 </div>
 
 <div class="navRow"><button class="btn btnGhost" onclick="back(6)">&#8592;</button><button class="btn btnPrimary" onclick="next(6)">See your price</button></div>
@@ -527,6 +574,10 @@ let seafoodMax=0;
 let mapsLink="";
 let returningLead=null;
 let phoneLookedUp="";
+let hasLoc2=false, distance2=0, mapsLink2="", splitMode="", loc2Days=1, slotLoc={};
+let trialLoc=[1,1];
+const SLOT_NAME={ morning:"Morning", afternoon:"Afternoon", evening:"Evening" };
+function selectedSlots(){ return ["morning","afternoon","evening"].filter(id=>document.getElementById(id).checked); }
 fetch(PRICING_URL).then(r=>r.json()).then(d=>{ pricing=d; updateSeafoodPrice(); });
 function getPrice(key){ if(!pricing[key]) return 0; return Number(pricing[key]); }
 function updateSeafoodPrice(){
@@ -623,7 +674,7 @@ function showStep(idx){
 function back(fromIdx){ showStep(fromIdx-1); }
 function next(fromIdx){ if(!validateStep(fromIdx)) return; showStep(fromIdx+1); onEnter(fromIdx+1); }
 function autoNext(stepIdx){ setTimeout(function(){ if(current===stepIdx) next(stepIdx); }, 280); }
-function onEnter(idx){ if(idx===2) renderPlans(); if(idx===3) updateSeafoodPrice(); if(idx===5){ refreshMorningSlot(); updateSeafoodPrice(); computeSeafoodMax(); } if(idx===7) generateQuote(); }
+function onEnter(idx){ if(idx===2) renderPlans(); if(idx===3) updateSeafoodPrice(); if(idx===5){ refreshMorningSlot(); updateSeafoodPrice(); computeSeafoodMax(); } if(idx===6) refreshSplitUI(); if(idx===7) generateQuote(); }
 
 function validateStep(idx){
   if(idx===0){ if(!selectedGoal){ showPopup("Please choose a goal."); return false; } return true; }
@@ -639,6 +690,15 @@ function validateStep(idx){
     if(phone.length!==10){ showPopup("Please enter a valid 10-digit phone number."); return false; }
     if(!document.getElementById("flatNo").value.trim()){ showPopup("Please enter your flat no. / landmark."); return false; }
     if(distance<=0){ showPopup("Please select your delivery location from the suggestions."); return false; }
+    if(hasLoc2){
+      if(!document.getElementById("flatNo2").value.trim()){ showPopup("Please enter flat no. / landmark for your 2nd location."); return false; }
+      if(distance2<=0){ showPopup("Please select your 2nd delivery location from the suggestions."); return false; }
+      if(!splitMode){ showPopup("Please choose how you split between the two locations."); return false; }
+      if(splitMode==="B"){
+        let v=selectedSlots().map(s=>slotLoc[s]);
+        if(!v.includes(1)||!v.includes(2)){ showPopup("Please assign at least one slot to each location."); return false; }
+      }
+    }
     return true;
   }
   return true;
@@ -704,28 +764,29 @@ function bindTiles(){
   });
 }
 
-let autocomplete;
-function initAutocomplete(){
-  const input=document.getElementById("location");
-  autocomplete=new google.maps.places.Autocomplete(input,{ componentRestrictions:{country:"in"}, locationBias:{ center:{lat:17.385044,lng:78.486671}, radius:50000 } });
-  autocomplete.addListener("place_changed", function(){ const place=autocomplete.getPlace(); if(place && place.geometry){ calculateDistance(place.geometry.location, place.geometry.location.lat(), place.geometry.location.lng()); } });
+function initAutocomplete(){ attachAutocomplete("location",1); attachAutocomplete("location2",2); }
+function attachAutocomplete(inputId, which){
+  const input=document.getElementById(inputId);
+  const ac=new google.maps.places.Autocomplete(input,{ componentRestrictions:{country:"in"}, locationBias:{ center:{lat:17.385044,lng:78.486671}, radius:50000 } });
+  ac.addListener("place_changed", function(){ const place=ac.getPlace(); if(place && place.geometry){ calculateDistance(place.geometry.location, place.geometry.location.lat(), place.geometry.location.lng(), which); } });
 }
-function calculateDistance(destination, lat, lng){
+function calculateDistance(destination, lat, lng, which){
+  which=which||1;
   const service=new google.maps.DistanceMatrixService();
   service.getDistanceMatrix({ origins:[KITCHEN], destinations:[destination], travelMode:"DRIVING" }, function(response,status){
     if(status!=="OK"){ return; }
     const element=response.rows[0].elements[0];
-    distance=element.distance.value/1000;
-    if(isFinite(lat) && isFinite(lng) && (lat!==0 || lng!==0)){
-      mapsLink="https://www.google.com/maps?q="+lat+","+lng;
-    } else {
-      mapsLink="";
-    }
-    if(distance>20){ showPopup("Delivery location is more than 20 km away. This may affect delivery timing and meal plan availability."); }
+    let km=element.distance.value/1000;
+    let link=(isFinite(lat) && isFinite(lng) && (lat!==0 || lng!==0)) ? ("https://www.google.com/maps?q="+lat+","+lng) : "";
+    if(which===2){ distance2=km; mapsLink2=link; } else { distance=km; mapsLink=link; }
+    invalidateQuote();
+    if(km>20){ showPopup("Delivery location is more than 20 km away. This may affect delivery timing and meal plan availability."); }
   });
 }
-function useCurrentLocation(){
-  const spinner=document.getElementById("locationSpinner");
+function useCurrentLocation(which){
+  which=which||1;
+  const spinner=document.getElementById(which===2?"locationSpinner2":"locationSpinner");
+  const inputId=which===2?"location2":"location";
   spinner.style.display="block";
   if(!navigator.geolocation){ spinner.style.display="none"; alert("Geolocation not supported"); return; }
   navigator.geolocation.getCurrentPosition(function(position){
@@ -734,12 +795,47 @@ function useCurrentLocation(){
     const geocoder=new google.maps.Geocoder();
     geocoder.geocode({ location:latlng }, function(results,status){
       spinner.style.display="none";
-      if(status==="OK" && results[0]){ document.getElementById("location").value=results[0].formatted_address; calculateDistance(latlng, lat, lng); }
+      if(status==="OK" && results[0]){ document.getElementById(inputId).value=results[0].formatted_address; calculateDistance(latlng, lat, lng, which); }
       else{ alert("Unable to determine address from location."); }
     });
   }, function(){ spinner.style.display="none"; alert("Unable to fetch current location. Please allow location permission."); });
 }
 document.getElementById("location").addEventListener("input", function(){ distance=0; mapsLink=""; invalidateQuote(); });
+document.getElementById("location2").addEventListener("input", function(){ distance2=0; mapsLink2=""; invalidateQuote(); });
+document.getElementById("flatNo2").addEventListener("input", invalidateQuote);
+
+/* ---- 2nd location ---- */
+function toggleLoc2(){
+  hasLoc2=document.getElementById("hasLoc2").checked;
+  document.getElementById("loc2Row").classList.toggle("on", hasLoc2);
+  document.getElementById("loc2Box").style.display=hasLoc2?"block":"none";
+  refreshSplitUI(); invalidateQuote();
+}
+function refreshSplitUI(){
+  let slots=selectedSlots();
+  let mB=document.getElementById("modeB");
+  mB.style.display = slots.length>=2 ? "block" : "none";
+  if(slots.length<2 && splitMode!=="A") splitMode="A";
+  document.getElementById("modeA").classList.toggle("on", splitMode==="A");
+  mB.classList.toggle("on", splitMode==="B");
+  document.getElementById("splitA").style.display = splitMode==="A" ? "block" : "none";
+  document.getElementById("splitB").style.display = splitMode==="B" ? "block" : "none";
+  document.getElementById("loc2DaysLbl").textContent = loc2Days;
+  Object.keys(slotLoc).forEach(k=>{ if(!slots.includes(k)) delete slotLoc[k]; });
+  slots.forEach((s,i)=>{ if(!slotLoc[s]) slotLoc[s] = (i===slots.length-1 && i>0) ? 2 : 1; });
+  document.getElementById("slotMap").innerHTML = slots.map(s=>
+    '<div class="slotMapRow"><span>'+SLOT_NAME[s]+'</span><div class="seg">'+
+    [1,2].map(l=>'<button type="button" class="'+(slotLoc[s]===l?'on':'')+'" onclick="setSlotLoc(\''+s+'\','+l+')">Location '+l+'</button>').join('')+
+    '</div></div>').join('');
+}
+function setSplitMode(m){ splitMode=m; refreshSplitUI(); invalidateQuote(); }
+function loc2DaysStep(d){ loc2Days=Math.min(5, Math.max(1, loc2Days+d)); refreshSplitUI(); invalidateQuote(); }
+function setSlotLoc(s,l){ slotLoc[s]=l; refreshSplitUI(); invalidateQuote(); }
+function splitDetailText(){
+  if(!hasLoc2) return "";
+  if(splitMode==="A") return loc2Days+" day"+(loc2Days>1?"s":"")+"/week at Location 2";
+  return selectedSlots().map(s=>SLOT_NAME[s]+": Location "+slotLoc[s]).join(", ");
+}
 
 function refreshMorningSlot(){
   let breakfast=document.getElementById("breakfast").checked;
@@ -793,6 +889,21 @@ function lookupLead(phone){
         document.getElementById("savedLocationText").innerHTML=displayLoc+(mapsLink?" &middot; <a href='"+mapsLink+"' target='_blank'>View on map</a>":"");
         document.getElementById("savedLocationBox").style.display="block";
         document.getElementById("locWrapBox").style.display="none";
+      }
+      if(returningLead.location2 && Number(returningLead.distance2)>0){
+        document.getElementById("flatNo2").value=returningLead.flat2||"";
+        document.getElementById("location2").value=returningLead.location2;
+        distance2=Number(returningLead.distance2);
+        mapsLink2=returningLead.mapsLink2||"";
+        let det=String(returningLead.splitDetail||"");
+        if(returningLead.splitMode==="Slots"){
+          splitMode="B";
+          det.split(",").forEach(p=>{ let m=p.match(/(Morning|Afternoon|Evening):\s*Location\s*(\d)/); if(m) slotLoc[m[1].toLowerCase()]=Number(m[2]); });
+        } else {
+          splitMode="A"; loc2Days=Math.min(5, Math.max(1, parseInt(det)||1));
+        }
+        document.getElementById("hasLoc2").checked=true;
+        toggleLoc2();
       }
       showPopup("Welcome back! We've filled in your saved details.");
     })
@@ -856,18 +967,29 @@ function generateQuote(){
   if(morning) trips++;
   if(afternoon) trips++;
   if(evening) trips++;
+  let rate=getPrice("delivery");
   let roundedDistance=Math.round(distance);
-  let deliveryPerTrip=roundedDistance*getPrice("delivery");
-  let deliveryTotal=deliveryPerTrip*trips*days;
+  let roundedDistance2=hasLoc2 ? Math.round(distance2) : 0;
+  let slotsSel=selectedSlots();
+  let dayDel1=trips*rate*roundedDistance;            // all slots to location 1
+  let dayDel2=trips*rate*roundedDistance2;           // all slots to location 2
+  let slotSplitDay=slotsSel.reduce((a,s)=>a+rate*(slotLoc[s]===2?roundedDistance2:roundedDistance),0);
+  let splitDetail=splitDetailText();
+  let loc2DayCount=0, deliveryTotal;
+  if(hasLoc2 && splitMode==="A"){
+    loc2DayCount=Math.min(days, Math.round(days*loc2Days/6));
+    deliveryTotal=dayDel1*(days-loc2DayCount) + dayDel2*loc2DayCount;
+  } else if(hasLoc2 && splitMode==="B"){
+    deliveryTotal=slotSplitDay*days;
+  } else {
+    deliveryTotal=dayDel1*days;
+  }
   let gst=foodTotal*(getPrice("gst")/100);
   let total=foodTotal+gst+deliveryTotal;
 
-  /* ---- 2-Day Trial price for the SAME selection (uses d_ prices) ---- */
-  let trialDays=2;
-  let trialFoodTotal=foodPerDayFor("d_")*trialDays;
-  let trialDelivery=deliveryPerTrip*trips*trialDays;
-  let trialGst=trialFoodTotal*(getPrice("gst")/100);
-  let trialTotal=trialFoodTotal+trialGst+trialDelivery;
+  /* ---- 2-Day Trial food (uses d_ prices); delivery computed in renderTrial() ---- */
+  let trialFoodTotal=foodPerDayFor("d_")*2;
+  let trialFood=trialFoodTotal*(1+getPrice("gst")/100);
 
   let meals=[];
   if(breakfast) meals.push("Breakfast");
@@ -888,6 +1010,8 @@ function generateQuote(){
   let heightText=(ft||inch)?((ft||0)+"ft "+(inch||0)+"in"):"";
   let locationText=document.getElementById("location").value;
   let flatText=document.getElementById("flatNo").value.trim();
+  let flat2Text=hasLoc2 ? document.getElementById("flatNo2").value.trim() : "";
+  let location2Text=hasLoc2 ? document.getElementById("location2").value : "";
 
   fetch(PRICING_URL,{
     method:"POST",
@@ -899,31 +1023,20 @@ function generateQuote(){
       recommended: PLANS[recommendedPlan] ? PLANS[recommendedPlan].name : "",
       meals:meals.join(", "), addons:addons, duration:durationText, slots:slots.join(", "),
       location:locationText, locationText:locationText, distance:roundedDistance, price:total,
-      mapsLink:mapsLink, flat:flatText
+      mapsLink:mapsLink, flat:flatText,
+      flat2:flat2Text, location2:location2Text, distance2:hasLoc2?roundedDistance2:"",
+      mapsLink2:hasLoc2?mapsLink2:"",
+      splitMode: hasLoc2 ? (splitMode==="B"?"Slots":"Days") : "",
+      splitDetail: splitDetail
     })
   });
 
-  let priceBlock;
-  if(duration!=="d"){
-    priceBlock =
-      "<div class='priceRow'>"+
-        "<div class='priceLabel'>2-Day Trial</div>"+
-        "<div class='priceValue'>&#8377;"+trialTotal.toFixed(0)+"</div>"+
-      "</div>"+
-      "<label class='trialOpt'><input type='checkbox' id='startTrial'> Start my 2-day trial first (from tomorrow)</label>"+
+  let priceBlock =
       "<div class='priceRow'>"+
         "<div class='priceLabel'>Full Plan &middot; "+durationText+"</div>"+
         "<div class='priceValue'>&#8377;"+total.toFixed(0)+"</div>"+
       "</div>"+
-      "<div class='resultNote'>Prices include delivery &amp; taxes</div>";
-  } else {
-    priceBlock =
-      "<div class='priceRow'>"+
-        "<div class='priceLabel'>"+durationText+"</div>"+
-        "<div class='priceValue'>&#8377;"+total.toFixed(0)+"</div>"+
-      "</div>"+
-      "<div class='resultNote'>Prices include delivery &amp; taxes</div>";
-  }
+      "<div class='resultNote'>Price includes delivery &amp; taxes</div>";
 
   document.getElementById("quoteResult").innerHTML =
     "<div class='resultCard'>"+
@@ -935,7 +1048,13 @@ function generateQuote(){
         "</div>"+
       "</div>"+
       priceBlock+
-    "</div>";
+    "</div>"+
+    "<button type='button' class='trialHook' id='trialHook' onclick='openTrial()'>"+
+      "<span class='thIcon'>&#9889;</span>"+
+      "<span><span class='th1'>Want to try 2 days first?</span><span class='th2'>See your 2-day trial price &mdash; starts tomorrow</span></span>"+
+      "<span class='thArrow'>&rsaquo;</span>"+
+    "</button>"+
+    "<div class='trialPanel' id='trialPanel' style='display:none;'></div>";
 
   document.getElementById("quoteSummary").innerHTML =
     "<div class='summaryBox'>"+
@@ -943,16 +1062,55 @@ function generateQuote(){
       row("Meals",meals.join(", "))+
       (seafoodQty>0 ? row("Seafood", seafoodQty+" meal(s) (+&#8377;"+seafoodExtra+")") : "")+
       row("Duration",durationText)+
-      row("Slots",slots.join(", "))+ row("Flat / Landmark",flatText)+ row("Delivery",roundedDistance+" km")+
+      row("Slots",slots.join(", "))+ row("Flat / Landmark",flatText)+
+      (hasLoc2 ? row("2nd location",flat2Text)+row("Split",splitDetail) : "")+
+      row("Delivery", hasLoc2 ? (roundedDistance+" km / "+roundedDistance2+" km") : (roundedDistance+" km"))+
     "</div>";
 
   lastQuote={ planText:planText, durationText:durationText, duration:duration,
     meals:meals.join(", "), addons:addons, slots:slots.join(", "),
-    total:total.toFixed(0), trialTotal:trialTotal.toFixed(0), name:name };
+    total:total.toFixed(0), name:name,
+    hasLoc2:hasLoc2, splitMode:splitMode, splitDetail:splitDetail,
+    trialFood:trialFood, dayDel1:dayDel1, dayDel2:dayDel2, slotSplitDay:slotSplitDay,
+    trialTotal:"", trialLocText:"" };
+  trialLoc=[1,1];
 
   document.getElementById("bookBar").style.display="block";
 }
 function row(label,value){ return "<div class='row'><span>"+label+"</span><span>"+(value||"-")+"</span></div>"; }
+
+function openTrial(){
+  document.getElementById("trialHook").style.display="none";
+  document.getElementById("trialPanel").style.display="block";
+  renderTrial();
+}
+function setTrialLoc(i,l){ trialLoc[i]=l; renderTrial(); }
+function renderTrial(){
+  let q=lastQuote; if(!q) return;
+  let pickDays = q.hasLoc2 && q.splitMode!=="B";
+  let html="", delivery;
+  if(pickDays){
+    html += "<div class='addonHead' style='font-size:14px;'>Where should we deliver on trial days?</div>" +
+      [0,1].map(i=>"<div class='slotMapRow'><span>Day "+(i+1)+"</span><div class='seg'>"+
+        [1,2].map(l=>"<button type='button' class='"+(trialLoc[i]===l?"on":"")+"' onclick='setTrialLoc("+i+","+l+")'>Location "+l+"</button>").join("")+
+      "</div></div>").join("");
+    delivery = trialLoc.reduce((a,l)=>a+(l===2?q.dayDel2:q.dayDel1),0);
+    q.trialLocText = "Day 1: Location "+trialLoc[0]+", Day 2: Location "+trialLoc[1];
+  } else if(q.hasLoc2){
+    html += "<div class='addonNote' style='margin-top:0;'>Delivered as per your slot split &mdash; "+q.splitDetail+"</div>";
+    delivery = q.slotSplitDay*2;
+    q.trialLocText = q.splitDetail;
+  } else {
+    delivery = q.dayDel1*2;
+    q.trialLocText = "";
+  }
+  let t = q.trialFood + delivery;
+  q.trialTotal = t.toFixed(0);
+  html += "<div class='priceRow'><div class='priceLabel'>2-Day Trial</div><div class='priceValue'>&#8377;"+q.trialTotal+"</div></div>"+
+          "<div class='resultNote'>Includes delivery &amp; taxes &middot; starts tomorrow</div>"+
+          "<button type='button' class='btnTrial' onclick='bookNow(true)'>Book 2-day trial</button>";
+  document.getElementById("trialPanel").innerHTML = html;
+}
 
 function markBookedRetry(phone, attempt){
   if(attempt>3) { console.error("markBooked failed after 3 retries"); return; }
@@ -967,7 +1125,7 @@ function markBookedRetry(phone, attempt){
   });
 }
 
-function bookNow(){
+function bookNow(trial){
   let q=lastQuote;
   if(!q){ showPopup("Please generate a quote first."); return; }
   
@@ -976,9 +1134,10 @@ function bookNow(){
   markBookedRetry(bookedPhone, 0);
 
   let clientName=q.name || document.getElementById("clientName").value.trim();
-  let trialEl=document.getElementById("startTrial");
-  let wantTrial=trialEl && trialEl.checked;
+  let wantTrial = trial===true;
   let addonLine = q.addons ? ("Add-on: "+q.addons+".%0A") : "";
+  let locLine = q.hasLoc2 ? ("Delivery: 2 locations ("+q.splitDetail+").%0A") : "";
+  let trialLocLine = (wantTrial && q.trialLocText) ? ("Trial delivery: "+q.trialLocText+".%0A") : "";
 
   let message;
   if(wantTrial){
@@ -987,11 +1146,11 @@ function bookNow(){
     message="Hello Friska Wellness,%0A%0A"+"My name is "+clientName+".%0A"+
       "I have opted for the "+q.planText+" plan.%0A"+
       "I would like to START WITH THE 2-DAY TRIAL from tomorrow ("+tomorrow+").%0A"+
-      "Meals: "+q.meals+".%0A"+addonLine+"%0A"+
+      "Meals: "+q.meals+".%0A"+addonLine+trialLocLine+"%0A"+
       "Please confirm my trial and share the menu & payment details.%0A%0AThank you.";
   } else {
     message="Hello Friska Wellness,%0A%0A"+"My name is "+clientName+".%0A"+
-      "I have opted for the "+q.planText+" plan for "+q.durationText+".%0A"+addonLine+"%0A"+
+      "I have opted for the "+q.planText+" plan for "+q.durationText+".%0A"+addonLine+locLine+"%0A"+
       "I would like to proceed with the subscription.%0A"+
       "Please share the weekly menu and payment details.%0A%0AThank you.";
   }
