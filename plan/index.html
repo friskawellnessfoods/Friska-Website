@@ -823,12 +823,13 @@ function toggleLoc2(){
 }
 function refreshSplitUI(){
   let slots=selectedSlots();
-  let mB=document.getElementById("modeB");
-  mB.style.display = slots.length>=2 ? "block" : "none";
-  document.getElementById("modeGrid").style.gridTemplateColumns = slots.length>=2 ? "1fr 1fr" : "1fr";
+  let mA=document.getElementById("modeA"), mB=document.getElementById("modeB");
+  splitMode = slots.length>=2 ? "B" : "A";          // multi-slot -> slot split only; single slot -> day split only
+  mA.style.display = splitMode==="A" ? "block" : "none";
+  mB.style.display = splitMode==="B" ? "block" : "none";
+  document.getElementById("modeGrid").style.gridTemplateColumns = "1fr";
   document.querySelectorAll(".ln1").forEach(e=>e.textContent=locName(1));
   document.querySelectorAll(".ln2").forEach(e=>e.textContent=locName(2));
-  if(slots.length<2 && splitMode!=="A") splitMode="A";
   document.getElementById("modeA").classList.toggle("on", splitMode==="A");
   mB.classList.toggle("on", splitMode==="B");
   document.getElementById("splitA").style.display = splitMode==="A" ? "block" : "none";
