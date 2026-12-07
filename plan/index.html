@@ -611,6 +611,12 @@ if(!PRICING_URL){ console.warn("API_URL not found — make sure config.js is pre
 const WHATSAPP_NUMBER = "919390097670";
 const SUPPORT_NUMBER  = "918400964170";
 const KITCHEN = { lat:17.452623115758335, lng:78.41967516576499 };
+const MAX_DELIVERY_KM = 30;   // farther than this = not deliverable
+function notDeliverable(km){
+  overlay({ title:"Location not deliverable",
+    text:"This location is about <b>"+Math.round(km)+" km</b> from our kitchen. We currently deliver within "+MAX_DELIVERY_KM+" km.<br>Please choose another location.",
+    buttons:[ { label:"OK", onClick:()=>overlay(null) } ] });
+}
 
 const PLANS = {
   nb:{ name:"Nutri Balance", img:"nutri_balance.webp" },
@@ -843,11 +849,18 @@ function calculateDistance(destination, lat, lng, which){
   service.getDistanceMatrix({ origins:[KITCHEN], destinations:[destination], travelMode:"DRIVING" }, function(response,status){
     if(status!=="OK"){ return; }
     const element=response.rows[0].elements[0];
+    if(!element || element.status!=="OK" || !element.distance){ showPopup("Couldn't find a driving route to that location. Please try another."); return; }
     let km=element.distance.value/1000;
+    if(km>MAX_DELIVERY_KM){
+      if(which===2){ distance2=0; mapsLink2=""; document.getElementById("location2").value=""; }
+      else { distance=0; mapsLink=""; document.getElementById("location").value=""; }
+      invalidateQuote();
+      notDeliverable(km);
+      return;
+    }
     let link=(isFinite(lat) && isFinite(lng) && (lat!==0 || lng!==0)) ? ("https://www.google.com/maps?q="+lat+","+lng) : "";
     if(which===2){ distance2=km; mapsLink2=link; } else { distance=km; mapsLink=link; }
     invalidateQuote();
-    if(km>20){ showPopup("Delivery location is more than 20 km away. This may affect delivery timing and meal plan availability."); }
   });
 }
 function useCurrentLocation(which){
@@ -955,7 +968,7 @@ function lookupLead(phone){
       if(returningLead.name) document.getElementById("clientName").value=returningLead.name;
       if(returningLead.flat) document.getElementById("flatNo").value=returningLead.flat;
       let displayLoc = returningLead.locationText || returningLead.location;
-      if(displayLoc && Number(returningLead.distance)>0){
+      if(displayLoc && Number(returningLead.distance)>0 && Number(returningLead.distance)<=MAX_DELIVERY_KM){
         distance=Number(returningLead.distance);
         mapsLink=returningLead.mapsLink||"";
         document.getElementById("location").value=displayLoc;
@@ -963,7 +976,7 @@ function lookupLead(phone){
         document.getElementById("savedLocationBox").style.display="block";
         document.getElementById("locWrapBox").style.display="none";
       }
-      if(returningLead.location2 && Number(returningLead.distance2)>0){
+      if(returningLead.location2 && Number(returningLead.distance2)>0 && Number(returningLead.distance2)<=MAX_DELIVERY_KM){
         document.getElementById("flatNo2").value=returningLead.flat2||"";
         if(returningLead.locName1) document.getElementById("locName1").value=returningLead.locName1;
         if(returningLead.locName2) document.getElementById("locName2").value=returningLead.locName2;
