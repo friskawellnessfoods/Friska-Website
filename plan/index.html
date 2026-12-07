@@ -968,37 +968,43 @@ document.getElementById("clientPhone").addEventListener("input", function(){
   let phone=this.value.replace(/\D/g,'');
   if(phone.length===10 && phone!==phoneLookedUp){
     phoneLookedUp=phone;
-    lookupLead(phone);
-    checkExistingClient(phone);
+    masterName="";
+    // Master Client List first; the leads sheet only fills what Master didn't
+    checkExistingClient(phone).then(()=>{ if(phoneLookedUp===phone) lookupLead(phone); });
   }
 });
 
 /* Already in Master Client List? -> point them to the Client Center.
    Uses the operations script's existing authCheck (same one the Client Center
    login uses). OPS_API_URL = the API_URL in client/config.js. */
-const OPS_API_URL = "https://script.google.com/macros/s/AKfycbzYOUnC3Qpo0xHgO3IUsdIvCQ2RvUkhfDW85UL01NGHGYXq3wCdqsPVLw6S6rM-fu3L/exec";
+const OPS_API_URL = "";
+let masterName="";          // name from Master Client List — wins over the leads sheet
 function checkExistingClient(phone){
-  if(!OPS_API_URL) return;
-  fetch(OPS_API_URL,{ method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
+  if(!OPS_API_URL) return Promise.resolve(false);
+  document.getElementById("phoneSpinner").style.display="block";
+  return fetch(OPS_API_URL,{ method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
     body:new URLSearchParams({ action:"authCheck", phone:phone }).toString() })
     .then(r=>r.json())
     .then(d=>{
-      if(!d || !d.found) return;
-      if(document.getElementById("clientPhone").value.replace(/\D/g,'')!==phone) return;   // number changed meanwhile
+      document.getElementById("phoneSpinner").style.display="none";
+      if(!d || !d.found) return false;
+      if(document.getElementById("clientPhone").value.replace(/\D/g,'')!==phone) return false;   // number changed meanwhile
+      if(d.clientName){ masterName=String(d.clientName).trim(); document.getElementById("clientName").value=masterName; }
       let who = d.clientName ? (", "+esc(String(d.clientName).split(" ")[0])) : "";
       if(String(d.status||"").toLowerCase()==="inactive"){
         overlay({ title:"Welcome back"+who+"!",
           text:"You're already a Friska client, but your account is currently paused.<br>Message us and we'll restart your plan.",
           buttons:[ { label:"Message us on WhatsApp", onClick:()=>{ location.href="https://wa.me/"+SUPPORT_NUMBER+"?text="+encodeURIComponent("Hello Friska Wellness, I'd like to restart my meal plan. My number is "+phone+"."); } },
                     { label:"Close", ghost:true, onClick:()=>overlay(null) } ] });
-        return;
+        return true;
       }
       overlay({ title:"You're already onboarded"+who+"!",
         text:"This number is already a Friska client.<br>Choose your meals, check your plan and more in the <b>Friska Client Center</b>.",
         buttons:[ { label:"Go to Client Center", onClick:()=>{ location.href=CLIENT_CENTER_URL; } },
                   { label:"Close", ghost:true, onClick:()=>overlay(null) } ] });
+      return true;
     })
-    .catch(()=>{});
+    .catch(()=>{ document.getElementById("phoneSpinner").style.display="none"; return false; });
 }
 
 function lookupLead(phone){
@@ -1010,7 +1016,7 @@ function lookupLead(phone){
       document.getElementById("phoneSpinner").style.display="none";
       if(!d || !d.found) return;
       returningLead=d.lead;
-      if(returningLead.name) document.getElementById("clientName").value=returningLead.name;
+      if(returningLead.name && !masterName) document.getElementById("clientName").value=returningLead.name;
       if(returningLead.flat) document.getElementById("flatNo").value=returningLead.flat;
       prefillChoices(returningLead);
       let displayLoc = returningLead.locationText || returningLead.location;
@@ -1043,7 +1049,7 @@ function lookupLead(phone){
         document.getElementById("hasLoc2").checked=true;
         toggleLoc2();
       }
-      showPopup("Welcome back! We've filled in your saved details.");
+      if(!masterName) showPopup("Welcome back! We've filled in your saved details.");
     })
     .catch(()=>{ document.getElementById("phoneSpinner").style.display="none"; });
 }
